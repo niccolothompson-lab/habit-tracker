@@ -1,0 +1,645 @@
+/* =========================================================
+   THE SYSTEM — heavy & flashy theme
+   ========================================================= */
+
+/* ----- Colors in one place -----
+   These are CSS VARIABLES. Change one here and it changes everywhere.
+   Try changing --glow to a purple like #b26bff ! */
+:root {
+  --status-bar: rgba(5, 6, 13, 0.85);  /* dark strip behind the iPhone clock */
+  --glow: #ff9d2e;          /* main System blue */
+  --glow-soft: rgba(58, 209, 255, 0.35);
+  --glow-faint: rgba(58, 209, 255, 0.08);
+  --text: #d6ecff;
+  --text-dim: #6f9cc4;
+  --danger: #ff3355;
+  --gold: #ffd56b;
+  --bg: #02040a;
+
+  /* used by base.css (settings menu + habit editor) */
+  --accent: var(--glow);
+  --panel-bg: #050b18;
+  --panel-text: #d6ecff;
+  --panel-border: rgba(58, 209, 255, 0.35);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', system-ui, sans-serif;
+  font-size: 17px;
+  overflow-x: hidden;
+}
+
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 14px 60px;
+}
+
+
+/* ----- Background layer 1: glow + moving holographic grid -----
+   ::before creates an extra invisible element we can paint on.
+   position: fixed keeps it behind everything while you scroll. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(40, 120, 255, 0.45), transparent 60%),
+    radial-gradient(ellipse at 50% 110%, rgba(110, 50, 255, 0.30), transparent 60%),
+    linear-gradient(rgba(58, 209, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(58, 209, 255, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  animation: grid-move 12s linear infinite;
+}
+@keyframes grid-move {
+  to { background-position: 0 0, 0 0, 0 40px, 40px 0; }
+}
+
+/* ----- Background layer 2: CRT scanlines + flicker, on top of everything -----
+   pointer-events: none means clicks go straight through it. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.22) 2px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.6));
+  animation: flicker 6s infinite;
+}
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  48% { opacity: 1; }
+  50% { opacity: 0.85; }
+  52% { opacity: 1; }
+}
+
+
+/* ----- System windows ----- */
+.window {
+  position: relative;
+  margin-bottom: 26px;
+  padding: 16px 14px 14px;
+  background: linear-gradient(180deg, rgba(10, 32, 64, 0.88), rgba(3, 9, 22, 0.92));
+  border: 1px solid rgba(58, 209, 255, 0.65);
+  animation: border-pulse 4s ease-in-out infinite;
+  backdrop-filter: blur(3px);
+}
+@keyframes border-pulse {
+  0%, 100% { box-shadow: 0 0 10px var(--glow-soft), 0 0 30px rgba(58, 209, 255, 0.10), inset 0 0 24px rgba(58, 209, 255, 0.10); }
+  50%      { box-shadow: 0 0 18px rgba(58, 209, 255, 0.6), 0 0 50px rgba(58, 209, 255, 0.20), inset 0 0 34px rgba(58, 209, 255, 0.18); }
+}
+
+/* Corner brackets: two pseudo-elements, each showing only 2 of their 4 borders */
+.window::before,
+.window::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #8beaff;
+  filter: drop-shadow(0 0 4px var(--glow));
+}
+.window::before { top: -5px; left: -5px; border-right: none; border-bottom: none; }
+.window::after  { bottom: -5px; right: -5px; border-left: none; border-top: none; }
+
+/* Windows "materialize" one after another when the app opens.
+   --i is set in the HTML (0, 1, 2...) so each one waits a bit longer. */
+body.intro .window {
+  animation: window-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both,
+             border-pulse 4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 140ms), 0s;
+}
+@keyframes window-in {
+  0%   { opacity: 0; transform: scaleY(0.05) scaleX(0.6); filter: brightness(3) blur(2px); }
+  60%  { opacity: 1; transform: scaleY(1.04) scaleX(1); filter: brightness(1.6); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+.window-title {
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(58, 209, 255, 0.3);
+  text-align: center;
+  font-family: 'Orbitron', monospace;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.3em;
+  color: #effaff;
+  text-shadow: 0 0 6px var(--glow), 0 0 16px var(--glow);
+}
+.window-title::before { content: '[ '; color: var(--glow); }
+.window-title::after  { content: ' ]'; color: var(--glow); }
+
+.window small { color: var(--text-dim); }
+
+
+/* ----- STATUS window ----- */
+.status-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.player {
+  font-family: 'Orbitron', monospace;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #fff;
+  text-shadow: 0 0 10px var(--glow);
+}
+.level {
+  font-family: 'Orbitron', monospace;
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  color: var(--text-dim);
+}
+.level b {
+  font-size: 22px;
+  color: var(--glow);
+  text-shadow: 0 0 8px var(--glow);
+}
+
+.rank {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  font-family: 'Orbitron', monospace;
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1;
+  border: 2px solid currentColor;
+  transform: rotate(45deg) scale(0.8);   /* diamond shape */
+  animation: rank-glow 2.5s ease-in-out infinite;
+}
+/* rotate the letter back so it stands upright inside the diamond */
+.rank span {
+  display: block;
+  transform: rotate(-45deg);
+}
+@keyframes rank-glow {
+  0%, 100% { box-shadow: 0 0 8px currentColor, inset 0 0 8px currentColor; }
+  50%      { box-shadow: 0 0 22px currentColor, inset 0 0 14px currentColor; }
+}
+.rank-E { color: #9aa5b1; }
+.rank-D { color: #6fdc8c; }
+.rank-C { color: #3ad1ff; }
+.rank-B { color: #a97bff; }
+.rank-A { color: #ffb347; }
+.rank-S { color: #ff4d6d; }
+
+/* hidden tiers beyond S */
+.rank-ascendant { color: #ffd56b; }
+.rank-paragon   { color: #eafcff; }
+.rank-mythic    { color: #ff5ce1; }
+.rank-eclipse   { color: #9d6bff; background: radial-gradient(circle, #000 40%, rgba(157, 107, 255, 0.25)); }
+.rank-infinite  { animation: rank-glow 2.5s ease-in-out infinite, rainbow 6s linear infinite; }
+@keyframes rainbow {
+  0%   { color: #ff4d6d; }
+  25%  { color: #ffd56b; }
+  50%  { color: #3ad1ff; }
+  75%  { color: #b26bff; }
+  100% { color: #ff4d6d; }
+}
+
+/* current rank › locked "???" */
+.rank-track {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.rank-arrow {
+  font-size: 26px;
+  color: var(--text-dim);
+}
+.rank-locked {
+  width: 52px;
+  height: 52px;
+  font-size: 13px;
+  color: #4b6680;
+  border-style: dashed;
+  animation: locked-flicker 3s steps(1) infinite;
+}
+@keyframes locked-flicker {
+  0%, 100% { opacity: 0.8; }
+  70% { opacity: 0.4; }
+  72% { opacity: 0.9; }
+}
+
+/* progress toward the hidden next rank */
+.rank-progress {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--text-dim);
+}
+.rank-progress b {
+  color: #fff;
+  text-shadow: 0 0 6px var(--glow);
+}
+.rank-bar {
+  height: 4px;
+  margin-top: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.rank-bar div {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--glow) 0 6px, transparent 6px 9px);
+  box-shadow: 0 0 6px var(--glow);
+}
+
+/* the new rank badge inside the LEVEL UP flash */
+.levelup-badge {
+  margin: 18px auto 8px;
+}
+
+/* XP bar: fills from where it was (--from) to the new width, with a moving shine */
+.xp-bar {
+  height: 10px;
+  margin: 14px 0 4px;
+  background: rgba(10, 35, 64, 0.9);
+  border: 1px solid rgba(58, 209, 255, 0.4);
+  overflow: hidden;
+}
+.xp-bar div {
+  height: 100%;
+  background: linear-gradient(90deg, #1a6dff, var(--glow), #b8f3ff, var(--glow), #1a6dff);
+  background-size: 200% 100%;
+  box-shadow: 0 0 12px var(--glow);
+  animation: xp-fill 0.9s cubic-bezier(0.3, 1, 0.4, 1), shine 2.5s linear infinite;
+}
+@keyframes xp-fill { from { width: var(--from); } }
+@keyframes shine   { to { background-position: -200% 0; } }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+  text-align: center;
+}
+.stat {
+  padding: 6px 2px;
+  border: 1px solid rgba(58, 209, 255, 0.3);
+  background: var(--glow-faint);
+}
+.stat span {
+  display: block;
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  color: var(--glow);
+}
+.stat b {
+  font-family: 'Orbitron', monospace;
+  font-size: 19px;
+  color: #fff;
+}
+.stat small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.1;
+}
+.penalty-note {
+  display: block;
+  color: var(--danger) !important;
+}
+
+
+/* ----- Quest rows ----- */
+.window ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.window li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  background: rgba(58, 209, 255, 0.05);
+  border: 1px solid rgba(58, 209, 255, 0.18);
+  border-left: 3px solid var(--glow);
+  font-weight: 600;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+}
+.window li:hover {
+  background: rgba(58, 209, 255, 0.12);
+  box-shadow: 0 0 14px rgba(58, 209, 255, 0.3);
+}
+.window li:active { transform: scale(0.98); }
+
+.window label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  cursor: pointer;
+}
+
+/* done quests: dimmed, with a glowing strike-through */
+.window li.done {
+  opacity: 0.5;
+  border-left-color: #24577a;
+}
+.window li.done label,
+.window li.done .name {
+  text-decoration: line-through;
+  text-decoration-color: var(--glow);
+}
+
+/* just ticked: a bright flash across the row */
+.window li.just-done {
+  animation: quest-flash 0.7s ease-out;
+}
+@keyframes quest-flash {
+  0%   { background: rgba(58, 209, 255, 0.6); box-shadow: 0 0 30px var(--glow); opacity: 1; }
+  100% { background: rgba(58, 209, 255, 0.05); box-shadow: none; }
+}
+
+/* overdue scheduled quests: red */
+.window li.overdue { border-left-color: var(--danger); }
+.window li.overdue .freq { color: var(--danger); font-weight: 700; }
+
+/* the small labels on the right */
+.freq {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  text-align: right;
+  white-space: nowrap;
+}
+.xp {
+  display: block;
+  color: var(--glow);
+  font-weight: 700;
+}
+
+
+/* ----- Custom diamond checkboxes -----
+   appearance: none removes the browser's own checkbox so we can draw our own. */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 3px;
+  border: 1.5px solid var(--glow);
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 6px var(--glow-soft);
+  transform: rotate(45deg);
+  cursor: pointer;
+}
+input[type="checkbox"]:checked {
+  background: var(--glow);
+  box-shadow: 0 0 10px var(--glow), 0 0 20px var(--glow);
+}
+/* the burst ring when you tick something */
+li.just-done input[type="checkbox"]:checked {
+  animation: tick-burst 0.6s ease-out;
+}
+@keyframes tick-burst {
+  0%   { box-shadow: 0 0 0 0 rgba(58, 209, 255, 0.9), 0 0 10px var(--glow); }
+  100% { box-shadow: 0 0 0 16px rgba(58, 209, 255, 0), 0 0 10px var(--glow); }
+}
+
+/* weekly session boxes */
+.sessions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  padding-left: 3px;
+}
+
+
+/* ----- Daily quest progress line ----- */
+.quest-progress {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+}
+.quest-progress .complete {
+  color: var(--gold);
+  text-shadow: 0 0 8px var(--gold);
+}
+.mini-bar {
+  height: 4px;
+  margin: 6px 0 14px;
+  background: rgba(58, 209, 255, 0.15);
+}
+.mini-bar div {
+  height: 100%;
+  background: var(--glow);
+  box-shadow: 0 0 8px var(--glow);
+  transition: width 0.4s;
+}
+.system-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--text-dim);
+  font-style: italic;
+}
+.empty {
+  color: var(--text-dim);
+  text-align: center;
+}
+
+/* "Upcoming" / "Cleared" fold-outs */
+details summary {
+  margin: 10px 0 8px;
+  cursor: pointer;
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+details li { opacity: 0.55; }
+
+
+/* ----- PENALTY window: red alarm ----- */
+.window.penalty {
+  border-color: var(--danger);
+  background: linear-gradient(180deg, rgba(70, 6, 18, 0.9), rgba(20, 2, 6, 0.95));
+  color: #ffd9e0;
+  animation: red-alarm 1.6s ease-in-out infinite;
+}
+@keyframes red-alarm {
+  0%, 100% { box-shadow: 0 0 12px rgba(255, 51, 85, 0.5), inset 0 0 20px rgba(255, 51, 85, 0.15); }
+  50%      { box-shadow: 0 0 30px rgba(255, 51, 85, 0.9), inset 0 0 40px rgba(255, 51, 85, 0.3); }
+}
+body.intro .window.penalty {
+  animation: window-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both, red-alarm 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 140ms), 0s;
+}
+.window.penalty::before,
+.window.penalty::after {
+  border-color: #ff6b85;
+  filter: drop-shadow(0 0 4px var(--danger));
+}
+.penalty .window-title {
+  color: #ffe6eb;
+  text-shadow: 0 0 6px var(--danger), 0 0 16px var(--danger);
+  border-bottom-color: rgba(255, 51, 85, 0.4);
+  animation: glitch 3s infinite;
+}
+.penalty .window-title::before,
+.penalty .window-title::after { color: var(--danger); }
+@keyframes glitch {
+  0%, 90%, 100% { transform: none; }
+  91% { transform: translateX(-4px) skewX(10deg); text-shadow: 3px 0 #00e5ff, -3px 0 var(--danger); }
+  93% { transform: translateX(4px) skewX(-6deg); }
+  95% { transform: none; }
+}
+.penalty-task {
+  font-family: 'Orbitron', monospace;
+  font-size: 18px !important;
+  font-weight: 700;
+  margin: 12px 0;
+  color: #fff;
+}
+.penalty input[type="checkbox"] {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 6px rgba(255, 51, 85, 0.5);
+}
+.penalty input[type="checkbox"]:checked {
+  background: var(--danger);
+  box-shadow: 0 0 12px var(--danger);
+}
+.window.penalty.cleared {
+  opacity: 0.45;
+  animation: none;
+}
+
+
+/* ----- Pop-up message (QUEST COMPLETE · +25 XP) ----- */
+.toast {
+  position: fixed;
+  top: calc(18px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 12px 22px;
+  background: rgba(3, 12, 28, 0.95);
+  border: 1px solid var(--glow);
+  box-shadow: 0 0 24px var(--glow), inset 0 0 14px var(--glow-soft);
+  color: #effaff;
+  font-family: 'Orbitron', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 8px var(--glow);
+  white-space: nowrap;
+  animation: toast-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.toast[hidden] { display: none; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, -24px) scale(0.8); }
+  to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+
+/* ----- Full-screen LEVEL UP ----- */
+.levelup {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(58, 209, 255, 0.35), rgba(2, 4, 10, 0.94) 70%);
+  animation: levelup-fade 3.5s ease forwards;
+}
+/* white flash at the very start */
+.levelup::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: flash 0.5s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes flash { from { opacity: 0.9; } to { opacity: 0; } }
+@keyframes levelup-fade {
+  0% { opacity: 0; }
+  8%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.levelup-box {
+  position: relative;
+  padding: 28px 36px;
+  text-align: center;
+  background: rgba(3, 12, 28, 0.92);
+  border: 2px solid var(--glow);
+  box-shadow: 0 0 50px var(--glow), inset 0 0 30px var(--glow-soft);
+  animation: levelup-pop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes levelup-pop {
+  from { transform: scale(0.2); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.levelup small {
+  font-family: 'Orbitron', monospace;
+  letter-spacing: 0.3em;
+  color: var(--glow);
+}
+.levelup h2 {
+  margin: 10px 0;
+  font-family: 'Orbitron', monospace;
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #fff;
+  text-shadow: 0 0 10px var(--glow), 0 0 30px var(--glow), 0 0 70px var(--glow);
+}
+.levelup p { margin: 6px 0; font-size: 18px; }
+.levelup-rank {
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 0 12px var(--gold);
+  letter-spacing: 0.2em;
+}
+
+
+/* People who turned on "reduce motion" on their phone get a calm version */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ----- Settings + editor in System style ----- */
+.settings-button {
+  box-shadow: 0 0 12px var(--glow-soft);
+}
+.editor-panel {
+  font-family: 'Rajdhani', system-ui, sans-serif;
+  border-left: 1px solid var(--glow);
+  border-right: 1px solid var(--glow);
+  box-shadow: 0 0 40px var(--glow-soft);
+}
+.editor-panel h2 {
+  font-family: 'Orbitron', monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 10px var(--glow);
+}

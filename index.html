@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Makes the page fit phone screens properly -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Lets it run full-screen when added to the iPhone home screen -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <!-- The page draws under the clock/battery; base.css keeps content clear of it -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- The home-screen icon, name and manifest are set per mode by main.js (setupHomeScreen) -->
+  <title>Habit Tracker</title>
+  <!-- Free fonts from Google: Orbitron for titles, Rajdhani for text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap">
+  <!-- Shared styles. The mode's own CSS (system.css / pet.css) is added by main.js -->
+  <link rel="stylesheet" href="base.css">
+</head>
+<body>
+  <!-- Everything visible is drawn into this box by JavaScript -->
+  <!-- Coloured strip behind the iPhone clock (only visible in the home-screen app) -->
+  <div class="status-bar-bg"></div>
+  <main id="app"></main>
+  <!-- Pop-up messages like "QUEST COMPLETE" -->
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- core.js = shared engine, main.js = picks the mode and loads system.js or pet.js -->
+  <script src="core.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

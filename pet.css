@@ -1,0 +1,568 @@
+/* =========================================================
+   PET MODE: cozy cottage × soft pastel (placeholder, polished in 4e)
+   ========================================================= */
+:root {
+  --status-bar: rgba(150, 105, 92, 0.92);  /* warm brown strip behind the iPhone clock */
+  --cream: #fdf6ec;
+  --blush: #f4b6c2;
+  --lilac: #cdb8e6;
+  --mint: #bfe3d0;
+  --wood: #b98b6a;
+  --ink: #6b4a4f;
+
+  /* used by base.css (settings menu + habit editor) */
+  --accent: #d9849a;
+  --panel-bg: #fffaf4;
+  --panel-text: #6b4a4f;
+  --panel-border: #efd9cf;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(244, 182, 194, 0.35), transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(205, 184, 230, 0.35), transparent 40%),
+    var(--cream);
+  color: var(--ink);
+  font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif;
+}
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+
+/* the egg in its little nest */
+.nest {
+  text-align: center;
+  padding: 28px 16px 20px;
+  margin-bottom: 20px;
+  border-radius: 28px;
+  background: linear-gradient(#fff, #fbefe6);
+  border-bottom: 6px solid var(--wood);
+  box-shadow: 0 8px 24px rgba(185, 139, 106, 0.2);
+}
+.nest { position: relative; }
+.nest small { opacity: 0.7; }
+
+/* ----- The room: three layers stacked on top of each other ----- */
+.room {
+  position: relative;
+  aspect-ratio: 360 / 240;      /* same shape as the drawing */
+  margin: 10px -4px 0;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 3px #efd9cf;
+}
+.room-back,
+.room-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.room-front { pointer-events: none; }  /* taps go through it to the bird */
+
+/* the pet stands in a spot that depends on its mood */
+.room .pet {
+  position: absolute;
+  width: 36%;
+  max-width: none;
+  margin: 0;
+  transform: translateX(-50%);
+}
+.spot-rug .pet    { left: 52.8%; bottom: 3%; }
+.spot-bed .pet    { left: 17.2%; bottom: 6.5%; }
+.spot-window .pet { left: 34.7%; bottom: 12.5%; }
+/* the egg is smaller and tucked down into the basket */
+.room .pet[data-tap="egg"] { width: 22%; bottom: 7%; }
+
+/* ----- The painted room ----- */
+.room.painted img.room-back { object-fit: cover; display: block; }
+.room-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;       /* taps go through the light to the bird */
+  transition: background 1s;
+}
+.time-morning .room-light { background: rgba(255, 196, 150, 0.12); }
+.time-evening .room-light { background: linear-gradient(rgba(255, 130, 110, 0.18), rgba(110, 70, 150, 0.28)); }
+/* night: dark everywhere, but a soft warm pool of light around the sofa */
+.time-night .room-light {
+  background: radial-gradient(ellipse at 50% 68%, rgba(255, 190, 120, 0.08), rgba(18, 22, 58, 0.62) 72%);
+}
+
+/* blend the bird into the painting */
+.painted .pet { filter: sepia(0.12) saturate(1.12) brightness(0.97); }  /* warm it up like the golden light in the painting */
+
+/* where the pet sits in the painting (further back = smaller) */
+.painted.spot-rug .pet    { left: 53%; bottom: 1%;  width: 25%; }   /* happy: on the floor in front */
+.painted.spot-bed .pet    { left: 34%; bottom: 7%;  width: 23%; }   /* sleepy: on the floor cushions */
+.painted.spot-window .pet { left: 50%; bottom: 30%; width: 15%; }   /* waiting: on the sofa under the window */
+.painted .pet[data-tap="egg"] { left: 35%; bottom: 10%; width: 15%; } /* the egg rests on a cushion */
+
+/* ----- The pet (egg or bird) is a button, so it can be tapped ----- */
+.pet {
+  display: block;
+  width: 220px;
+  max-width: 70%;
+  margin: 6px auto 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pet svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* the egg wiggles more the closer it is to hatching */
+.wiggle-1 .egg-svg { animation: wiggle 4s ease-in-out infinite; }
+.wiggle-2 .egg-svg { animation: wiggle 2.5s ease-in-out infinite; }
+.wiggle-3 .egg-svg { animation: wiggle 1.2s ease-in-out infinite; }
+.egg-svg { transform-origin: 50% 90%; }
+@keyframes wiggle {
+  0%, 60%, 100% { transform: rotate(0); }
+  68% { transform: rotate(-7deg); }
+  76% { transform: rotate(7deg); }
+  84% { transform: rotate(-4deg); }
+  92% { transform: rotate(2deg); }
+}
+
+/* ----- Bird animations, one per mood ----- */
+.bird .bird-body { transition: scale 0.6s; }
+.mood-love    .bird { animation: bounce 0.9s ease-in-out infinite; }
+.mood-happy   .bird { animation: bounce 1.4s ease-in-out infinite; }
+.mood-content .bird,
+.mood-waiting .bird { animation: sway 3.5s ease-in-out infinite; transform-origin: 50% 95%; }
+.mood-sleepy  .bird { animation: breathe 4s ease-in-out infinite; transform-origin: 50% 95%; filter: saturate(0.75); }
+
+@keyframes bounce  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes sway    { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.96); } }
+
+/* wings flap when happy, and a lot when in love.
+   The left wing turns clockwise and the right one the other way,
+   so both lift outwards from the shoulder. */
+.mood-happy .wing-left  { animation: flap-left 1.4s ease-in-out infinite; }
+.mood-happy .wing-right { animation: flap-right 1.4s ease-in-out infinite; }
+.mood-love  .wing-left  { animation: flap-left 0.45s ease-in-out infinite; }
+.mood-love  .wing-right { animation: flap-right 0.45s ease-in-out infinite; }
+@keyframes flap-left  { 0%, 100% { rotate: 0deg; } 50% { rotate: 28deg; } }
+@keyframes flap-right { 0%, 100% { rotate: 0deg; } 50% { rotate: -28deg; } }
+
+/* open eyes blink every few seconds */
+.eyes {
+  transform-origin: 100px 92px;
+  animation: blink 4.5s infinite;
+}
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+
+/* floating Zzz when sleepy */
+.zzz { animation: float-z 3s ease-in-out infinite; }
+@keyframes float-z {
+  0%   { opacity: 0; transform: translate(0, 6px); }
+  40%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(8px, -10px); }
+}
+
+/* tap → hop + a floating heart */
+.pet.hop svg { animation: hop 0.45s ease-out; }
+@keyframes hop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-18px) scale(1.04, 0.96); }
+}
+.heart-pop {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  font-size: 28px;
+  pointer-events: none;
+  animation: heart-up 0.9s ease-out forwards;
+}
+@keyframes heart-up {
+  from { opacity: 1; transform: translate(-50%, 0) scale(0.6); }
+  to   { opacity: 0; transform: translate(-50%, -70px) scale(1.3); }
+}
+
+/* 🦶 easter egg: wiggling toes */
+.feet.wiggling ellipse { animation: toe-wiggle 0.18s ease-in-out 6; transform-box: fill-box; transform-origin: 50% 100%; }
+.feet.wiggling ellipse:last-of-type { animation-delay: 0.09s; }
+@keyframes toe-wiggle { 0%, 100% { rotate: 0deg; } 50% { rotate: 18deg; } 25%, 75% { rotate: -18deg; } }
+
+/* ----- Speech bubble, name, hearts, growth ----- */
+.speech {
+  display: inline-block;
+  max-width: 85%;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: #fde8ee;
+  font-size: 15px;
+  position: relative;
+}
+.speech::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fde8ee;
+}
+.pet-name {
+  margin: 4px 0 2px;
+  font-size: 26px;
+}
+.hearts {
+  color: #ef7f9f;
+  font-size: 20px;
+  letter-spacing: 3px;
+}
+.hearts span { color: #f2dcd5; }
+.growth { margin-top: 10px; }
+.growth-text { display: block; margin-bottom: 4px; }
+.growth-bar {
+  height: 8px;
+  max-width: 260px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: #f3e4da;
+  overflow: hidden;
+}
+.growth-bar div {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--mint), var(--blush));
+  transition: width 0.5s;
+}
+
+/* ----- The hatching moment ----- */
+.hatching {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(253, 246, 236, 0.92);
+  backdrop-filter: blur(6px);
+}
+.hatching-box {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  padding: 24px;
+  text-align: center;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(217, 132, 154, 0.35);
+}
+.hatching-egg,
+.hatching-bird {
+  width: 180px;
+  height: 162px;
+  margin: 0 auto;
+}
+/* the egg shakes hard, then disappears... */
+.hatching-egg {
+  animation: egg-crack 1.6s ease-in forwards;
+  transform-origin: 50% 90%;
+}
+@keyframes egg-crack {
+  0%   { transform: rotate(0); }
+  15%  { transform: rotate(-10deg); }
+  30%  { transform: rotate(10deg); }
+  45%  { transform: rotate(-12deg); }
+  60%  { transform: rotate(12deg); opacity: 1; }
+  80%  { transform: scale(1.15); opacity: 1; filter: brightness(1.4); }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+/* ...and the chick pops out in its place */
+.hatching-bird {
+  margin-top: -162px;
+  opacity: 0;
+  animation: chick-pop 0.6s 1.5s cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
+}
+@keyframes chick-pop {
+  from { opacity: 0; transform: scale(0.2); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.hatching-box h2,
+.hatching-box p,
+.name-form {
+  opacity: 0;
+  animation: fade-in 0.5s 1.9s forwards;
+}
+@keyframes fade-in { to { opacity: 1; } }
+.hatching-box h2 { color: var(--accent); margin: 8px 0 4px; }
+.name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.name-form input {
+  padding: 12px 16px;
+  border: 2px solid #f6d3dc;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 18px;
+  color: inherit;
+}
+.name-form button {
+  padding: 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+
+/* ----- Coins ----- */
+.coin-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  background: #fff4dc;
+  border: 1.5px solid #ecd3a2;
+  font-weight: 700;
+  color: #8a5a2b;
+}
+.coin { display: inline-block; vertical-align: middle; flex: none; }
+.coin-pop {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  font-weight: 800;
+  color: #c8923c;
+  animation: coin-up 1s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes coin-up {
+  from { opacity: 1; transform: translate(4px, 0); }
+  to   { opacity: 0; transform: translate(4px, -26px); }
+}
+
+/* Treats + Closet buttons under the bird */
+.nest-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.nest-buttons button,
+.shop-item button,
+.shop-tabs button {
+  padding: 8px 16px;
+  border: 2px solid #f3cbd5;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nest-buttons button:active,
+.shop-item button:active { transform: scale(0.95); }
+
+/* ----- The shop: a sheet that slides up from the bottom ----- */
+.shop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(107, 74, 79, 0.25);
+}
+.shop-panel {
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  background: var(--cream);
+  animation: sheet-up 0.3s ease-out;
+}
+@keyframes sheet-up { from { transform: translateY(100%); } }
+.shop-panel.no-slide { animation: none; } /* only slide up the first time */
+.shop-top {
+  position: sticky;
+  top: -16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -16px -16px 8px;
+  padding: 16px;
+  background: var(--cream);
+  z-index: 1;
+}
+.shop-top .coin-badge { position: static; margin-left: auto; }
+.shop-tabs { display: flex; gap: 6px; }
+.shop-tabs button { padding: 6px 12px; }
+.shop-tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.shop-close {
+  border: none;
+  background: none;
+  font-size: 20px;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.shop h3 { margin: 16px 4px 8px; font-size: 15px; opacity: 0.8; }
+.shop-hint { margin: 4px 4px 12px; font-size: 14px; opacity: 0.8; }
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+.shop-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(185, 139, 106, 0.15);
+  text-align: center;
+  font-size: 14px;
+}
+.shop-icon { font-size: 34px; line-height: 1; }
+.shop-item button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.shop-item button:disabled { opacity: 0.45; cursor: default; }
+.shop-item.owned { background: #fff8fa; }
+.shop-item button.wearing { background: var(--mint); border-color: var(--mint); }
+.closet-preview {
+  width: 170px;
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 55%, transparent 70%);
+}
+.closet-preview svg { display: block; width: 100%; height: auto; overflow: visible; }
+.closet-preview .bird { animation: bounce 1.4s ease-in-out infinite; }
+
+/* treat drawings: steam rises from the tea */
+.treat-svg { display: inline-block; vertical-align: middle; overflow: visible; }
+.steam { animation: steam 2.4s ease-in-out infinite; }
+.steam-2 { animation-delay: 1.2s; }
+@keyframes steam {
+  0%   { opacity: 0; transform: translateY(3px); }
+  40%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+
+/* ----- Feeding: the treat drops in, the bird munches ----- */
+.treat-drop {
+  position: absolute;
+  left: 50%;
+  top: -20%;
+  font-size: 34px;
+  pointer-events: none;
+  animation: treat-fall 0.7s ease-in forwards;
+}
+@keyframes treat-fall {
+  from { transform: translate(-50%, 0) rotate(-20deg); opacity: 0; }
+  30%  { opacity: 1; }
+  to   { transform: translate(-50%, 95px) rotate(10deg) scale(0.6); opacity: 1; }
+}
+.pet.eating svg { animation: munch 0.3s ease-in-out 4; }
+/* tea: a slow, happy lean back while sipping */
+.pet.sipping svg { animation: sip 1.8s ease-in-out; transform-origin: 50% 95%; }
+@keyframes sip {
+  0%, 100% { transform: rotate(0); }
+  30%, 70% { transform: rotate(-6deg) translateY(-3px); }
+}
+@keyframes munch {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.06, 0.92) translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .hatching-bird, .hatching-box h2, .hatching-box p, .name-form { opacity: 1; }
+  .hatching-egg { display: none; }
+  .hatching-bird { margin-top: 0; }
+}
+
+/* habit cards */
+.card {
+  margin-bottom: 18px;
+  padding: 14px 14px 6px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(217, 132, 154, 0.15);
+}
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: var(--accent);
+}
+.card ul { list-style: none; margin: 0; padding: 0; }
+.card li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  border-bottom: 1px dashed #f3e2da;
+}
+.card li:last-child { border-bottom: none; }
+.card label { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; }
+.card small { opacity: 0.6; font-size: 12px; white-space: nowrap; }
+.card li.done label,
+.card li.done .name { text-decoration: line-through; opacity: 0.5; }
+
+/* round pastel checkboxes */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 50%;
+  border: 2px solid var(--blush);
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+input[type="checkbox"]:checked {
+  background: var(--blush);
+  transform: scale(1.1);
+}
+.sessions { display: flex; gap: 8px; margin-top: 6px; }
+
+/* toast */
+.toast {
+  position: fixed;
+  top: calc(18px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(217, 132, 154, 0.35);
+}

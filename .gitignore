@@ -1,0 +1,15 @@
+# .gitignore = files git must NEVER upload to GitHub.
+
+# 🔒 Private: your backup files contain all your progress
+habit-tracker-backup-*.json
+*backup*.json
+
+# 📝 Our own notes and plans (they mention personal things) stay on this Mac only
+ROADMAP.md
+STAGE4_PLAN.md
+CHEATSHEET.md
+old-versions/
+
+# ⚙ Settings for Claude / the Mac, not part of the app
+.claude/
+.DS_Store
